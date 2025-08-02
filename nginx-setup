@@ -1,0 +1,31 @@
+This article will help you in setting up the NGINX in your Oracle Webserver.
+
+source [url: https://vmleon.medium.com/how-to-run-nginx-on-ubuntu-in-the-cloud-for-free-1b34d7269418]
+
+# Install NGINX
+
+In order to have a web server in production mode the approach would be different (find more information on the official website of NGINX)but just for testing purposes:
+
+$ sudo apt install nginx
+
+It will ask for confirmation, then start installing the package. After that we can confirm the installation with:
+
+$ sudo nginx -v
+
+You will get the version of the NGINX installed. Then we can start the service with:
+
+$ sudo systemctl start nginx.service
+
+And check the service is running with:
+
+$ systemctl status nginx
+
+You are done if you see “active (running)”! Test with cURL or a browser with the server public IP:
+
+$ curl http://<public_ip>
+
+Final step. The firewall is blocking the connection to port 80. All Oracle images have IPTABLES enabled with some rules already in place. We need to use iptables to allow TCP port 80 connections. These commands below “insert” a rule at the top of the INPUT and OUTPUT chain to ACCEPT connexions to port 80. Try again after adding these rules:
+
+$ sudo iptables -I INPUT -p tcp --dport 80 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT$ sudo iptables -I OUTPUT -p tcp --sport 80 -m conntrack --ctstate ESTABLISHED -j ACCEPT
+
+Welcome to NGINX in the Cloud! Well done!
